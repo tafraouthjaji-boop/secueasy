@@ -270,10 +270,18 @@ return `<div class="row noprint"></div><div class="card noprint"><h2>🖨️ ا�
 <div id="qrbox" class="qrb"></div>
 <div class="sig"><span>الختم والتوقيع</span><span>${d.type==='devis'?'صالح 30 يوماً':''}</span></div></div>`}
 function backup(){return `<div class="card"><h2>نسخة احتياطية</h2><p>البيانات محفوظة في متصفح هذا الجهاز فقط. احفظ نسخة بانتظام.</p>
-<div class="row"><button class="btn" onclick="exp()">تصدير النسخة</button></div><label>استيراد نسخة (نص JSON)</label><textarea id="bk" rows="6"></textarea>
-<div class="row" style="margin-top:8px"><button class="btn k" onclick="imp()">استيراد</button></div></div>`}
+<div class="row"><button class="btn" onclick="exp()">تصدير النسخة</button></div>
+<input id="bkf" type="file" accept=".json,.txt,application/json,text/plain" style="display:none" onchange="impFile(this)">
+<div class="row" style="margin-top:14px"><button class="btn" onclick="document.getElementById('bkf').click()">📂 اختر ملف النسخة من الجهاز</button></div>
+<small>من الهاتف: صدّر النسخة، صيفط الملف للكمبيوتر بالواتساب (كمستند)، نزّلو، من بعد اختارو هنا.</small>
+<label>أو الصق نص النسخة هنا</label><textarea id="bk" rows="5"></textarea>
+<div class="row" style="margin-top:8px"><button class="btn k" onclick="imp()">استيراد</button></div>
+<div id="bkmsg" style="margin-top:10px;font-weight:700;min-height:20px"></div></div>`}
 function exp(){const b=new Blob([JSON.stringify(S)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='secueasy-backup-'+today()+'.json';a.click()}
-function imp(){try{const x=JSON.parse($('#bk').value);if(!x.products||!x.docs)throw 0;if(confirm('سيتم استبدال البيانات الحالية. متابعة؟')){S=x;save();go('home')}}catch(e){alert('نص غير صالح')}}
+function impMsg(t,ok){const m=document.getElementById('bkmsg');if(m){m.textContent=window.tr?tr(t):t;m.style.color=ok?'#0a7a2f':'#c8102e'}}
+function impData(x,w){if(!x||!x.products||!x.docs)return impMsg(w==='f'?'⚠ هذا الملف ليس نسخة صحيحة من التطبيق.':'⚠ النص غير صحيح. الصق النص كاملاً كما هو في الملف.');if(confirm('سيتم استبدال البيانات الحالية. متابعة؟')){S=x;save();impMsg('✔ تم استيراد النسخة بنجاح!');setTimeout(()=>go('home'),900)}}
+function imp(){const v=($('#bk').value||'').trim();if(!v)return impMsg('⚠ الخانة خاوية. الصق النص أو اختر الملف.');try{impData(JSON.parse(v),'t')}catch(e){impMsg('⚠ النص غير صحيح. الصق النص كاملاً كما هو في الملف.')}}
+function impFile(i){const f=i.files&&i.files[0];i.value='';if(!f)return;const r=new FileReader();r.onload=()=>{try{impData(JSON.parse(r.result),'f')}catch(e){impMsg('⚠ هذا الملف ليس نسخة صحيحة من التطبيق.')}};r.onerror=()=>impMsg('⚠ تعذرت قراءة الملف. حاول مرة أخرى.');r.readAsText(f)}
 render();
 </script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');</script><script>
 function paper(){return localStorage.getItem('sx_paper')||'a4'}
@@ -477,7 +485,15 @@ const D={
 'استيراد نسخة (نص JSON)':['Importer une sauvegarde (texte JSON)','Import a backup (JSON text)'],
 'استيراد':['Importer','Import'],
 'سيتم استبدال البيانات الحالية. متابعة؟':['Les données actuelles seront remplacées. Continuer ?','Current data will be replaced. Continue?'],
-'نص غير صالح':['Texte invalide','Invalid text']
+'نص غير صالح':['Texte invalide','Invalid text'],
+'📂 اختر ملف النسخة من الجهاز':['📂 Choisir le fichier de sauvegarde','📂 Choose the backup file'],
+'من الهاتف: صدّر النسخة، صيفط الملف للكمبيوتر بالواتساب (كمستند)، نزّلو، من بعد اختارو هنا.':["Depuis le téléphone : exportez la sauvegarde, envoyez le fichier vers l'ordinateur par WhatsApp (comme document), téléchargez-le, puis choisissez-le ici.","From the phone: export the backup, send the file to the computer via WhatsApp (as a document), download it, then choose it here."],
+'أو الصق نص النسخة هنا':['Ou collez le texte de la sauvegarde ici','Or paste the backup text here'],
+'⚠ الخانة خاوية. الصق النص أو اختر الملف.':['⚠ La zone est vide. Collez le texte ou choisissez le fichier.','⚠ The box is empty. Paste the text or choose the file.'],
+'⚠ هذا الملف ليس نسخة صحيحة من التطبيق.':["⚠ Ce fichier n'est pas une sauvegarde valide de l'application.",'⚠ This file is not a valid app backup.'],
+'⚠ النص غير صحيح. الصق النص كاملاً كما هو في الملف.':['⚠ Le texte est incorrect. Collez le texte complet, tel quel.','⚠ The text is invalid. Paste the full text, as is.'],
+'⚠ تعذرت قراءة الملف. حاول مرة أخرى.':['⚠ Impossible de lire le fichier. Réessayez.','⚠ Could not read the file. Try again.'],
+'✔ تم استيراد النسخة بنجاح!':['✔ Sauvegarde importée avec succès !','✔ Backup imported successfully!']
 };
 const keys=Object.keys(D).sort((a,b)=>b.length-a.length);
 const L=()=>localStorage.getItem('sx_lang')||'ar';
