@@ -748,7 +748,7 @@ function sxApply(r){const list=S[r.kind]||(S[r.kind]=[]),i=list.findIndex(x=>x.i
 function sxRender(){if(view&&!S.docs.some(d=>d.id===view))view=null;if(!draft&&!edit){render();}sxPaint();}
 function sxPaint(){let el=document.getElementById('sx-cloud');if(!el){el=document.createElement('section');el.id='sx-cloud';el.className='card noprint';el.style.cssText='max-width:1120px;margin:12px auto;padding:12px;box-sizing:border-box';document.querySelector('nav').after(el);}
  const p=Object.keys(sxMeta.pending).length,c=Object.keys(sxMeta.conflicts).length;
- el.innerHTML='<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b>☁ المزامنة</b><span id="sx-status"></span><button id="sx-login" class="btn s" onclick="sxLogin()">ربط Google</button><label style="margin:0">هذا الجهاز <select style="width:auto" onchange="sxSetDevice(this.value)"><option value="P" '+(sxDevice==='P'?'selected':'')+'>الهاتف (P)</option><option value="PC" '+(sxDevice==='PC'?'selected':'')+'>الكمبيوتر (PC)</option></select></label><button class="btn g s" onclick="sxDownloadSafety()">نسخة الأمان</button></div><small>الحساب: tafraouthjaji@gmail.com · البيانات القديمة لا تُحذف. رقم البون الجديد: '+sxDevice+'-…</small><div id="sx-conflicts"></div>';
+ el.innerHTML='<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b>☁ المزامنة</b><span id="sx-status"></span><button id="sx-login" class="btn s" onclick="sxLogin()">ربط Google</button><label style="margin:0">هذا الجهاز <select style="width:auto" onchange="sxSetDevice(this.value)"><option value="P" '+(sxDevice==='P'?'selected':'')+'>الهاتف (P)</option><option value="PC" '+(sxDevice==='PC'?'selected':'')+'>الكمبيوتر (PC)</option></select></label><button class="btn g s" onclick="sxDownloadSafety()">نسخة الأمان</button></div><small>الحساب: مرتبط بحساب Google الخاص بالمحل · البيانات القديمة لا تُحذف. رقم البون الجديد: '+sxDevice+'-…</small><div id="sx-conflicts"></div>';
  document.getElementById('sx-status').textContent=sxStatus+(p?' · '+p+' في الانتظار':'')+(c?' · '+c+' تعارض':'');
  document.getElementById('sx-login').textContent=sxUser?'تبديل / إعادة ربط الحساب':'ربط Google';
  const box=document.getElementById('sx-conflicts');for(const key of Object.keys(sxMeta.conflicts)){
@@ -821,7 +821,7 @@ const row={kind:p.kind,id:p.id,value:p.value,deleted:p.deleted,rev:crypto.random
 authSDK.onAuthStateChanged(auth,async user=>{
 if(stop){stop();stop=null;}sxUser=null;sxReady=false;
 if(!user){sxStatus='غير مربوط بحساب Google';sxPaint();return;}
-if(user.email!=='tafraouthjaji@gmail.com'||!user.emailVerified){sxStatus='⚠ خاص الحساب tafraouthjaji@gmail.com';await authSDK.signOut(auth);sxPaint();return;}
+if(user.email!=='tafraouthjaji@gmail.com'||!user.emailVerified){sxStatus='⚠ هاد الحساب ماشي المصرح به، دخل بالحساب ديال المحل';await authSDK.signOut(auth);sxPaint();return;}
 sxUser=user;sxStatus='جاري دمج البيانات…';sxPaint();
 stop=fs.onSnapshot(coll,{includeMetadataChanges:true},snap=>{
 // Cache may be incomplete. Never upload until the server's first snapshot arrived.
