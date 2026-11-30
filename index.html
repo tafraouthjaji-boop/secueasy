@@ -22,7 +22,7 @@ label{font-size:13px;color:#555;display:block;margin:6px 0 2px}
 table{width:100%;border-collapse:collapse}th{background:var(--dark);color:#fff;padding:8px;font-size:13px;text-align:right}
 td{padding:8px;border-bottom:1px solid var(--line);font-size:14px;vertical-align:middle}
 .tw{overflow-x:auto}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}.row>*{flex:1;min-width:130px}.row>.btn{flex:0 0 auto}
-.tag{padding:2px 8px;border-radius:99px;font-size:12px;background:#eee}.tag.r{background:#fde3e7;color:var(--red)}.tag.d{background:#222;color:#fff}.tag.o{background:#fff1dd;color:#b25e00;font-weight:700}.tag.p{background:#e8f7ee;color:#0a7a2f;font-weight:700}
+.tag{padding:2px 8px;border-radius:99px;font-size:12px;background:#eee}.tag.r{background:#fde3e7;color:var(--red)}.tag.d{background:#222;color:#fff}.shpdf{display:none}@media (max-width:899px){.shpdf{display:inline-block}}.tag.o{background:#fff1dd;color:#b25e00;font-weight:700}.tag.p{background:#e8f7ee;color:#0a7a2f;font-weight:700}
 .low{color:var(--red);font-weight:700}
 .sheet{background:#fff;max-width:760px;margin:0 auto;padding:28px;border:1px solid #ddd}
 .sheet .top{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid var(--red);padding-bottom:10px}
@@ -271,7 +271,7 @@ ${(d.pays||[]).map((p,i)=>`<div style="display:flex;justify-content:space-betwee
 ${r>0?`<div class="row" style="margin-top:8px"><div><label>مبلغ الدفعة</label><input id="pa_amt" type="number" inputmode="decimal" placeholder="0"></div><div><label>التاريخ</label><input id="pa_dt" type="date" value="${today()}"></div><button class="btn" onclick="addPay('${d.id}')">+ تسجيل دفعة</button></div><div id="pa_msg" style="color:#c8102e;font-weight:700;min-height:18px"></div>`:'<div style="color:#0a7a2f;font-weight:700;margin-top:6px">✔ مدفوعة بالكامل</div>'}</div>`}
 function payPrint(d){if(!isSale(d)||!(d.pays&&d.pays.length)||(d.paid&&d.pays.length===1&&d.pays[0].date===d.date&&0))return '';const r=restAmt(d);return `<div class="tot" style="margin-top:8px">${d.pays.map(p=>`<div><span>دفعة <bdi dir="ltr">${dfmt(p.date)}</bdi></span><span>${fmt(p.amt)}</span></div>`).join('')}<div><span>المدفوع</span><span>${fmt(paidAmt(d))}</span></div><div class="t"><span>الباقي</span><span>${fmt(r)} د.م</span></div></div>`}
 function sheet(d){const c=S.clients.find(x=>x.id===d.client)||{};const T=totals(d);const nm=d.type==='devis'?'عرض ثمن':d.type==='bon'?'بون التوصيل':'فاتورة التوصيل';const fr=d.type==='devis'?'DEVIS':d.type==='bon'?'BON':'FACTURE';
-return `<div class="row noprint"></div><div class="card noprint"><h2>🖨️ الطابعة</h2><div class="row"><select id="paper" onchange="setPaper(this.value)"><option value="a4" ${paper()==='a4'?'selected':''}>HP LaserJet Pro 4002dn، ورق A4</option><option value="80" ${paper()==='80'?'selected':''}>Epson، وصل 80 مم</option><option value="58" ${paper()==='58'?'selected':''}>Epson، وصل 58 مم</option></select></div><small style="color:#666">الاختيار يُحفظ تلقائياً. اختر نفس الطابعة في نافذة الطباعة.</small></div>${isSale(d)?payBox(d):''}<div class="row noprint"><button class="btn" onclick="doPrint()">طباعة / حفظ PDF</button><button class="btn k" onclick="tkOpen()">🧾 تذكرة Epson</button><button class="btn k" onclick="editDoc('${d.id}')">✏️ تعديل</button><button class="btn g" onclick="go('docs')">رجوع</button></div>
+return `<div class="row noprint"></div><div class="card noprint"><h2>🖨️ الطابعة</h2><div class="row"><select id="paper" onchange="setPaper(this.value)"><option value="a4" ${paper()==='a4'?'selected':''}>HP LaserJet Pro 4002dn، ورق A4</option><option value="80" ${paper()==='80'?'selected':''}>Epson، وصل 80 مم</option><option value="58" ${paper()==='58'?'selected':''}>Epson، وصل 58 مم</option></select></div><small style="color:#666">الاختيار يُحفظ تلقائياً. اختر نفس الطابعة في نافذة الطباعة.</small></div>${isSale(d)?payBox(d):''}<div class="row noprint"><button class="btn" onclick="doPrint()">طباعة / حفظ PDF</button><button class="btn shpdf" style="background:#0a7a2f" onclick="sharePdf('${d.id}')">📤 مشاركة PDF</button><button class="btn k" onclick="tkOpen()">🧾 تذكرة Epson</button><button class="btn k" onclick="editDoc('${d.id}')">✏️ تعديل</button><button class="btn g" onclick="go('docs')">رجوع</button></div><div id="pdfmsg" class="noprint shpdf" style="font-weight:700;min-height:20px;margin:0 0 8px"></div>
 <div class="sheet"><div class="top"><div><div class="nm">Secueasy</div><small>Sécurité et solutions informatiques</small><div style="font-weight:700;margin-top:2px">الهاتف: <bdi dir="ltr">0666549952</bdi></div></div><div style="text-align:left"><h1>${nm}</h1><div dir="ltr" style="font-weight:700">${fr} N° ${d.no}</div><div style="white-space:nowrap">التاريخ: <bdi dir="ltr">${dfmt(d.date)}</bdi></div></div></div>
 <div class="cbox"><b>الزبون:</b> ${esc(c.name||'-')}<br>${esc(c.addr||'')} ${c.ice?' — ICE: '+esc(c.ice):''} ${c.phone?'<br>'+esc(c.phone):''}</div>
 <table><tr><th>البيان</th><th>العدد</th><th>ثمن الوحدة</th><th>المجموع</th></tr>${d.lines.map(l=>`<tr><td>${esc(l.name)}</td><td>${l.qty}</td><td>${fmt(l.price)}</td><td>${fmt(l.qty*l.price)}</td></tr>`).join('')}</table>
@@ -305,6 +305,51 @@ function setPaper(v){localStorage.setItem('sx_paper',v);applyPaper()}
 function applyPaper(){const p=paper();document.body.classList.remove('p80','p58');if(p!=='a4')document.body.classList.add('p'+p);
 let st=document.getElementById('pg');if(!st){st=document.createElement('style');st.id='pg';document.head.appendChild(st)}
 st.textContent=p==='a4'?'@page{size:A4;margin:12mm}':'@page{size:'+p+'mm 200mm;margin:2mm}'}
+
+function pdfPages(d){var c=S.clients.find(function(x){return x.id===d.client})||{},T=totals(d),W=1240,H=1754,P=70,pages=[],cv,x,y,RED='#c8102e',FF='"Segoe UI",Tahoma,Arial,sans-serif';
+var nm=d.type==='devis'?'عرض ثمن':d.type==='bon'?'بون التوصيل':'فاتورة التوصيل',fr=d.type==='devis'?'DEVIS':d.type==='bon'?'BON':'FACTURE';
+function np(){cv=document.createElement('canvas');cv.width=W;cv.height=H;x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);x.textBaseline='alphabetic';pages.push(cv);y=P}
+function tx(t,px,py,sz,o){o=o||{};x.font=(o.b?'bold ':'')+sz+'px '+FF;x.fillStyle=o.c||'#161616';x.direction=o.dir||'rtl';x.textAlign=o.a||'right';x.fillText(t,px,py)}
+function wrap(t,sz,mw){x.font=sz+'px '+FF;var w=String(t).split(' '),L=[],cur='';w.forEach(function(a){var n=cur?cur+' '+a:a;if(x.measureText(n).width>mw&&cur){L.push(cur);cur=a}else cur=n});if(cur)L.push(cur);return L}
+function rowFill(py,h,col){x.fillStyle=col;x.fillRect(P,py,W-2*P,h)}
+np();
+tx('Secueasy',W-P,y+50,64,{b:1,c:RED,dir:'ltr'});tx('Sécurité et solutions informatiques',W-P,y+86,24,{c:'#555',dir:'ltr'});tx('الهاتف: 0666549952',W-P,y+122,28,{b:1});
+tx(nm,P,y+50,52,{b:1,a:'left'});tx(fr+' N° '+d.no,P,y+90,30,{b:1,a:'left',dir:'ltr'});tx('التاريخ: '+dfmt(d.date),P,y+126,28,{a:'left'});
+y+=150;x.fillStyle=RED;x.fillRect(P,y,W-2*P,5);y+=30;
+rowFill(y,d.type==='bon'||!(c.addr||c.ice||c.phone)?70:130,'#fdeef0');x.fillStyle=RED;x.fillRect(W-P-6,y,6,d.type==='bon'||!(c.addr||c.ice||c.phone)?70:130);
+tx('الزبون: '+(c.name||'-'),W-P-24,y+46,32,{b:1});
+if(c.addr||c.ice||c.phone){tx([c.addr,c.ice?'ICE: '+c.ice:'',c.phone].filter(Boolean).join('  -  '),W-P-24,y+100,26,{c:'#444'});y+=130}else y+=70;
+y+=30;
+var cw=[560,160,250,0];cw[3]=W-2*P-cw[0]-cw[1]-cw[2];
+function head(){rowFill(y,56,RED);var r=W-P;tx('البيان',r-16,y+38,28,{b:1,c:'#fff'});r-=cw[0];tx('العدد',r-16,y+38,28,{b:1,c:'#fff'});r-=cw[1];tx('ثمن الوحدة',r-16,y+38,28,{b:1,c:'#fff'});r-=cw[2];tx('المجموع',r-16,y+38,28,{b:1,c:'#fff'});y+=56}
+head();
+d.lines.forEach(function(l,i){var ls=wrap(l.name||'',28,cw[0]-32),h=Math.max(1,ls.length)*38+22;if(y+h>H-170){np();head()}
+if(i%2)rowFill(y,h,'#f7f7f7');var r=W-P;ls.forEach(function(t,k){tx(t,r-16,y+40+k*38,28)});r-=cw[0];tx(String(l.qty),r-16,y+40,28);r-=cw[1];tx(fmt(l.price),r-16,y+40,28);r-=cw[2];tx(fmt(l.qty*l.price),r-16,y+40,28);
+x.fillStyle='#ddd';x.fillRect(P,y+h-1,W-2*P,1);y+=h});
+y+=30;if(y>H-380){np()}
+var BW=480,BX=P;function trow(a,b,big){if(big){x.fillStyle=RED;x.fillRect(BX,y,BW,64);tx(a,BX+BW-16,y+44,32,{b:1,c:'#fff'});tx(b,BX+16,y+44,32,{b:1,c:'#fff',a:'left'});y+=76}else{tx(a,BX+BW-16,y+34,28);tx(b,BX+16,y+34,28,{a:'left'});y+=46}}
+if(d.type!=='bon'){trow('المجموع HT',fmt(T.ht));trow('TVA '+d.tva+'%',fmt(T.tva))}
+trow(d.type==='bon'?'المجموع':'المجموع TTC',fmt(T.ttc)+' د.م',1);
+if(isSale(d)&&d.pays&&d.pays.length){y+=6;d.pays.forEach(function(p){trow('دفعة '+dfmt(p.date),fmt(p.amt))});trow('المدفوع',fmt(paidAmt(d)));trow('الباقي',fmt(restAmt(d))+' د.م',1)}
+y+=10;tx((d.type==='bon'?'أوقفت هذا البون':'أوقفت هذه '+(d.type==='devis'?'العرض':'الفاتورة'))+' عند مبلغ: '+words(T.ttc)+' درهماً',W-P,y+30,28,{b:1});y+=60;
+if(d.note){wrap(d.note,26,W-2*P).forEach(function(t){tx(t,W-P,y+30,26,{c:'#333'});y+=36})}
+var sy=Math.max(y+80,H-170);if(sy>H-90){np();sy=y+80}
+tx('الختم والتوقيع',W-P,sy,28,{c:'#555'});if(d.type==='devis')tx('صالح 30 يوماً',P,sy,28,{c:'#555',a:'left'});
+return pages}
+function pdfBytes(pages){var enc=new TextEncoder(),parts=[],off=[],len=0;function add(b){if(typeof b==='string')b=enc.encode(b);parts.push(b);len+=b.length}function obj(n,b){off[n]=len;add(n+' 0 obj\n');add(b);add('\nendobj\n')}
+var N=pages.length;add('%PDF-1.4\n');var kids=[];for(var i=0;i<N;i++)kids.push((3+i*3)+' 0 R');
+obj(1,'<< /Type /Catalog /Pages 2 0 R >>');obj(2,'<< /Type /Pages /Kids ['+kids.join(' ')+'] /Count '+N+' >>');
+pages.forEach(function(cv,i){var b=atob(cv.toDataURL('image/jpeg',0.92).split(',')[1]),u=new Uint8Array(b.length);for(var k=0;k<b.length;k++)u[k]=b.charCodeAt(k);var pn=3+i*3,cn=pn+1,im=pn+2;
+obj(pn,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 '+im+' 0 R >> >> /Contents '+cn+' 0 R >>');
+var ct='q 595.28 0 0 841.89 0 0 cm /Im0 Do Q';obj(cn,'<< /Length '+ct.length+' >>\nstream\n'+ct+'\nendstream');
+off[im]=len;add(im+' 0 obj\n<< /Type /XObject /Subtype /Image /Width '+cv.width+' /Height '+cv.height+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+u.length+' >>\nstream\n');add(u);add('\nendstream\nendobj\n')});
+var xr=len,tot=3+N*3;add('xref\n0 '+tot+'\n0000000000 65535 f \n');for(var j=1;j<tot;j++)add(('0000000000'+off[j]).slice(-10)+' 00000 n \n');add('trailer\n<< /Size '+tot+' /Root 1 0 R >>\nstartxref\n'+xr+'\n%%EOF');
+var out=new Uint8Array(len),p=0;parts.forEach(function(b){out.set(b,p);p+=b.length});return out}
+function pdfMsg(t,bad){var m=document.getElementById('pdfmsg');if(m){m.textContent=window.tr?tr(t):t;m.style.color=bad?'#c8102e':'#0a7a2f'}}
+async function sharePdf(id){var d=S.docs.find(function(z){return z.id===id});if(!d)return;pdfMsg('⏳ جاري تحضير PDF...');try{var by=pdfBytes(pdfPages(d)),fn=(d.type==='devis'?'devis':d.type==='bon'?'bon':'facture')+'-'+d.no+'.pdf',f=new File([by],fn,{type:'application/pdf'});
+if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:fn});pdfMsg('✔ تم فتح المشاركة');}catch(e){if(e&&e.name==='AbortError')pdfMsg('');else pdfMsg('⚠ تعذرت المشاركة. حاول مرة أخرى.',1)}return}
+var a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=fn;document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},1000);pdfMsg('✔ تم تحميل PDF (المشاركة المباشرة غير مدعومة هنا)')}catch(e){pdfMsg('⚠ تعذر إنشاء PDF.',1)}}
+
 function doPrint(){applyPaper();window.print()}
 applyPaper();
 </script><script>
@@ -519,7 +564,7 @@ const D={
 'بدون زبون':['Sans client','No client'],
 '👁 فتح الوثيقة':['👁 Ouvrir','👁 Open'],
 '✔ تم الدفع':['✔ Marquer payée','✔ Mark paid'],
-'💰 الدفعات':['💰 Paiements','💰 Payments'],'المدفوع':['Payé','Paid'],'الباقي':['Reste','Remaining'],'مبلغ الدفعة':['Montant du paiement','Payment amount'],'+ تسجيل دفعة':['+ Enregistrer un paiement','+ Record payment'],'✔ مدفوعة بالكامل':['✔ Payée en totalité','✔ Fully paid'],'دفعة جزئية':['Paiement partiel','Partial payment'],'الباقي ':['Reste ','Remaining '],'دفعة ':['Paiement ','Payment '],
+'💰 الدفعات':['💰 Paiements','💰 Payments'],'📤 مشاركة PDF':['📤 Partager le PDF','📤 Share PDF'],'⏳ جاري تحضير PDF...':['⏳ Préparation du PDF...','⏳ Preparing the PDF...'],'✔ تم فتح المشاركة':['✔ Partage ouvert','✔ Share opened'],'⚠ تعذرت المشاركة. حاول مرة أخرى.':['⚠ Partage impossible. Réessayez.','⚠ Could not share. Try again.'],'✔ تم تحميل PDF (المشاركة المباشرة غير مدعومة هنا)':['✔ PDF téléchargé (le partage direct n\'est pas pris en charge ici)','✔ PDF downloaded (direct sharing not supported here)'],'⚠ تعذر إنشاء PDF.':['⚠ Impossible de créer le PDF.','⚠ Could not create the PDF.'],'المدفوع':['Payé','Paid'],'الباقي':['Reste','Remaining'],'مبلغ الدفعة':['Montant du paiement','Payment amount'],'+ تسجيل دفعة':['+ Enregistrer un paiement','+ Record payment'],'✔ مدفوعة بالكامل':['✔ Payée en totalité','✔ Fully paid'],'دفعة جزئية':['Paiement partiel','Partial payment'],'الباقي ':['Reste ','Remaining '],'دفعة ':['Paiement ','Payment '],
 '⚠ اكتب مبلغ الدفعة.':['⚠ Saisissez le montant du paiement.','⚠ Enter the payment amount.'],'⚠ المبلغ أكبر من الباقي. الباقي:':['⚠ Le montant dépasse le reste. Reste :','⚠ Amount is more than the remaining. Remaining:'],
 'حذف هذه الدفعة؟':['Supprimer ce paiement ?','Delete this payment?'],'إلغاء كل الدفعات المسجلة لهذه الوثيقة؟':['Annuler tous les paiements de ce document ?','Cancel all payments of this document?']
 };
