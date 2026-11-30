@@ -286,16 +286,29 @@ if(!G.length)h+='<div class="card"><small>لا شيء. كل الفواتير و�
 h+=G.map(g=>`<div class="card"><h2>${esc(g.nm)} — ${fmt(g.tot)} د.م</h2><div class="tw"><table><tr><th>الرقم</th><th>التاريخ</th><th>الباقي</th><th></th></tr>${g.docs.sort((a,b)=>a.date<b.date?-1:1).map(d=>`<tr><td>${d.type==='bon'?'بون':'فاتورة'} ${d.no}</td><td>${dfmt(d.date)}</td><td><b>${fmt(restAmt(d))}</b>${paidAmt(d)>0?'<br><small>المجموع '+fmt(totals(d).ttc)+' · المدفوع '+fmt(paidAmt(d))+'</small>':''}</td><td><div style="display:flex;flex-direction:column;gap:4px;min-width:96px"><button class="btn s" onclick="tab='docs';view='${d.id}';render()">👁 فتح الوثيقة</button><button class="btn g s" onclick="pay('${d.id}')">✔ تم الدفع</button></div></td></tr>`).join('')}</table></div></div>`).join('');
 return h}
 function backup(){return `<div class="card"><h2>نسخة احتياطية</h2><p>البيانات محفوظة في متصفح هذا الجهاز فقط. احفظ نسخة بانتظام.</p>
-<div class="row"><button class="btn" onclick="exp()">تصدير النسخة</button></div>
+<div class="row"><button class="btn" onclick="exp()">تصدير النسخة</button> <button class="btn k shfile" onclick="expShare()">📤 مشاركة الملف (واتساب)</button></div>
 <input id="bkf" type="file" accept=".json,.txt,application/json,text/plain" style="display:none" onchange="impFile(this)">
 <div class="row" style="margin-top:14px"><button class="btn" onclick="document.getElementById('bkf').click()">📂 اختر ملف النسخة من الجهاز</button></div>
-<small>من الهاتف: صدّر النسخة، صيفط الملف للكمبيوتر بالواتساب (كمستند)، نزّلو، من بعد اختارو هنا.</small>
+<small>نقل البيانات بين الكمبيوتر والهاتف: صدّر النسخة هنا، صيفط الملف بالواتساب (كمستند)، ومن الجهاز الآخر اضغط "اختر ملف النسخة". الاستيراد يدمج ولا يحذف شيئاً.</small>
 <label>أو الصق نص النسخة هنا</label><textarea id="bk" rows="5"></textarea>
 <div class="row" style="margin-top:8px"><button class="btn k" onclick="imp()">استيراد</button></div>
 <div id="bkmsg" style="margin-top:10px;font-weight:700;min-height:20px"></div></div>`}
+async function expShare(){try{var f=new File([JSON.stringify(S)],'secueasy-backup-'+today()+'.json',{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:f.name});return}}catch(e){if(e&&e.name==='AbortError')return}exp()}
 function exp(){const b=new Blob([JSON.stringify(S)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='secueasy-backup-'+today()+'.json';a.click()}
 function impMsg(t,ok){const m=document.getElementById('bkmsg');if(m){m.textContent=window.tr?tr(t):t;m.style.color=ok?'#0a7a2f':'#c8102e'}}
-function impData(x,w){if(!x||!x.products||!x.docs)return impMsg(w==='f'?'⚠ هذا الملف ليس نسخة صحيحة من التطبيق.':'⚠ النص غير صحيح. الصق النص كاملاً كما هو في الملف.');if(confirm('سيتم استبدال البيانات الحالية. متابعة؟')){S=x;save();impMsg('✔ تم استيراد النسخة بنجاح!');setTimeout(()=>go('home'),900)}}
+function impData(x,w){if(!x||!x.products||!x.docs)return impMsg(w==='f'?'⚠ هذا الملف ليس نسخة صحيحة من التطبيق.':'⚠ النص غير صحيح. الصق النص كاملاً كما هو في الملف.');
+var nc=x.clients||[],np=x.products||[],nd=x.docs||[],nr=x.receipts||[];
+if(!confirm('سيتم دمج النسخة مع البيانات الحالية: '+nd.length+' وثيقة، '+nc.length+' زبون، '+np.length+' منتج. لن يُحذف أي شيء من هذا الجهاز. متابعة؟'))return;
+S.clients=S.clients||[];S.products=S.products||[];S.docs=S.docs||[];S.receipts=S.receipts||[];
+var cm={},pm={},a={c:0,p:0,d:0,u:0,r:0,dup:0},nm=v=>(v||'').trim().toLowerCase();
+nc.forEach(c=>{var e=S.clients.find(z=>z.id===c.id)||(nm(c.name)&&S.clients.find(z=>nm(z.name)===nm(c.name)));if(e)cm[c.id]=e.id;else{S.clients.push(c);a.c++}});
+np.forEach(p=>{var e=S.products.find(z=>z.id===p.id)||(nm(p.name)&&S.products.find(z=>nm(z.name)===nm(p.name)));if(e)pm[p.id]=e.id;else{S.products.push(p);a.p++}});
+nd.forEach(d=>{var e=S.docs.find(z=>z.id===d.id);if(e){if((d.pays||[]).length>(e.pays||[]).length){Object.assign(e,d);if(cm[d.client])e.client=cm[d.client];a.u++}return}
+d.client=cm[d.client]||d.client;(d.lines||[]).forEach(l=>{if(l.pid&&pm[l.pid])l.pid=pm[l.pid]});
+if(S.docs.some(z=>z.type===d.type&&z.no===d.no))a.dup++;S.docs.push(d);a.d++});
+nr.forEach(r=>{if(!S.receipts.some(z=>z.id===r.id)){S.receipts.push(r);a.r++}});
+S.seq=S.seq||{};Object.keys(x.seq||{}).forEach(k=>{S.seq[k]=Math.max(S.seq[k]||0,x.seq[k]||0)});
+save();impMsg('✔ تم الدمج: '+a.d+' وثيقة جديدة، '+a.c+' زبون جديد، '+a.p+' منتج جديد'+(a.u?('، '+a.u+' وثيقة محدثة'):'')+(a.dup?(' (⚠ '+a.dup+' وثيقة بنفس الرقم لوثيقة موجودة)'):'')+'.',1);setTimeout(()=>go('home'),2500)}
 function imp(){const v=($('#bk').value||'').trim();if(!v)return impMsg('⚠ الخانة خاوية. الصق النص أو اختر الملف.');try{impData(JSON.parse(v),'t')}catch(e){impMsg('⚠ النص غير صحيح. الصق النص كاملاً كما هو في الملف.')}}
 function impFile(i){const f=i.files&&i.files[0];i.value='';if(!f)return;const r=new FileReader();r.onload=()=>{try{impData(JSON.parse(r.result),'f')}catch(e){impMsg('⚠ هذا الملف ليس نسخة صحيحة من التطبيق.')}};r.onerror=()=>impMsg('⚠ تعذرت قراءة الملف. حاول مرة أخرى.');r.readAsText(f)}
 render();
@@ -544,7 +557,7 @@ const D={
 'البيانات محفوظة في متصفح هذا الجهاز فقط. احفظ نسخة بانتظام.':['Les données sont enregistrées uniquement dans le navigateur de cet appareil. Faites une sauvegarde régulièrement.','Data is stored only in this device\'s browser. Back it up regularly.'],
 'تصدير النسخة':['Exporter la sauvegarde','Export backup'],
 'استيراد نسخة (نص JSON)':['Importer une sauvegarde (texte JSON)','Import a backup (JSON text)'],
-'استيراد':['Importer','Import'],
+'استيراد':['Importer','Import'],'📤 مشاركة الملف (واتساب)':['📤 Partager le fichier (WhatsApp)','📤 Share the file (WhatsApp)'],
 'سيتم استبدال البيانات الحالية. متابعة؟':['Les données actuelles seront remplacées. Continuer ?','Current data will be replaced. Continue?'],
 'نص غير صالح':['Texte invalide','Invalid text'],
 '📂 اختر ملف النسخة من الجهاز':['📂 Choisir le fichier de sauvegarde','📂 Choose the backup file'],
